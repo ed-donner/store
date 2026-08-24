@@ -184,6 +184,58 @@ main {
   text-align: right;
 }
 
+.checkout-button {
+  display: block;
+  margin: 1rem auto 0;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 2rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.checkout-button:hover {
+  background: #a84a16;
+}
+
+.order-confirmation h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+}
+
+.order-number {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.order-items {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.order-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--accent-soft);
+}
+
+.order-line-cost {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.thank-you {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
 .site-footer {
   text-align: center;
   padding: 2rem 1rem 3rem;

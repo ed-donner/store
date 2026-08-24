@@ -7,6 +7,7 @@ const CART_KEY = "hearthwick.cart";
 
 let store = null;
 let cart = {};
+let lastOrder = null;
 
 async function loadStore() {
   const response = await fetch("/store.json");
@@ -96,10 +97,14 @@ function renderCart() {
 
   const entries = Object.entries(cart).filter(([title]) => productByTitle(title));
   if (entries.length === 0) {
-    const note = document.createElement("p");
-    note.className = "cart-empty";
-    note.textContent = "Your basket is empty — add something you like from above.";
-    body.appendChild(note);
+    if (lastOrder) {
+      renderConfirmation(body, lastOrder);
+    } else {
+      const note = document.createElement("p");
+      note.className = "cart-empty";
+      note.textContent = "Your basket is empty — add something you like from above.";
+      body.appendChild(note);
+    }
     return;
   }
 
@@ -143,10 +148,83 @@ function renderCart() {
   const total = document.createElement("p");
   total.className = "cart-total";
   total.textContent = `Total: ${formatter.format(cartTotal())}`;
-  body.appendChild(total);
+
+  const checkoutButton = makeButton("Checkout", "Place your order", () =>
+    checkout()
+  );
+  checkoutButton.className = "checkout-button";
+
+  body.append(total, checkoutButton);
+}
+
+function renderConfirmation(body, order) {
+  const confirmation = document.createElement("div");
+  confirmation.className = "order-confirmation";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Thank you — your order is in!";
+
+  const number = document.createElement("p");
+  number.className = "order-number";
+  number.textContent = `Order ${order.number}`;
+
+  const list = document.createElement("ul");
+  list.className = "order-items";
+  for (const item of order.items) {
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = `${item.qty} × ${item.title}`;
+    const cost = document.createElement("span");
+    cost.className = "order-line-cost";
+    cost.textContent = formatter.format(item.price * item.qty);
+    row.append(label, cost);
+    list.appendChild(row);
+  }
+
+  const total = document.createElement("p");
+  total.className = "cart-total";
+  total.textContent = `Total: ${formatter.format(order.total)}`;
+
+  const thanks = document.createElement("p");
+  thanks.className = "thank-you";
+  thanks.textContent =
+    "No payment needed — this is just a friendly shop window. Come back any time.";
+
+  confirmation.append(heading, number, list, total, thanks);
+  body.appendChild(confirmation);
+}
+
+function makeOrderNumber() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i += 1) {
+    suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return `HW-${suffix}`;
+}
+
+function checkout() {
+  const items = Object.entries(cart)
+    .filter(([title]) => productByTitle(title))
+    .map(([title, qty]) => ({
+      title,
+      qty,
+      price: productByTitle(title).price,
+    }));
+  if (items.length === 0) return;
+
+  lastOrder = {
+    number: makeOrderNumber(),
+    items,
+    total: cartTotal(),
+  };
+  cart = {};
+  saveCart();
+  renderCart();
 }
 
 function addToCart(title) {
+  lastOrder = null;
   cart[title] = (cart[title] || 0) + 1;
   saveCart();
   renderCart();
