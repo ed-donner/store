@@ -26,6 +26,19 @@ function productByTitle(title) {
   return store.products.find((product) => product.title === title);
 }
 
+function productArt(title, className) {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const img = document.createElement("img");
+  img.src = `/art/${slug}.svg`;
+  img.alt = "";
+  img.className = className;
+  img.addEventListener("error", () => img.remove());
+  return img;
+}
+
 function loadCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -99,6 +112,8 @@ function renderShop() {
     const card = document.createElement("article");
     card.className = "product-card";
 
+    const art = productArt(product.title, "product-art");
+
     const title = document.createElement("h2");
     title.textContent = product.title;
 
@@ -117,7 +132,7 @@ function renderShop() {
     );
     addButton.className = "add-button";
 
-    card.append(title, description, price, addButton);
+    card.append(art, title, description, price, addButton);
     grid.appendChild(card);
   }
 }
@@ -143,6 +158,8 @@ function renderCart() {
     const product = productByTitle(title);
     const row = document.createElement("div");
     row.className = "cart-row";
+
+    const thumb = productArt(title, "thumb cart-thumb");
 
     const name = document.createElement("span");
     name.className = "cart-name";
@@ -172,7 +189,7 @@ function renderCart() {
     );
     removeButton.className = "remove-button";
 
-    row.append(name, controls, lineCost, removeButton);
+    row.append(thumb, name, controls, lineCost, removeButton);
     body.appendChild(row);
   }
 
@@ -276,16 +293,18 @@ function renderConfirmation(body, order) {
 
   const list = document.createElement("ul");
   list.className = "order-items";
-  for (const item of order.items) {
-    const row = document.createElement("li");
-    const label = document.createElement("span");
-    label.textContent = `${item.qty} × ${item.title}`;
-    const cost = document.createElement("span");
-    cost.className = "order-line-cost";
-    cost.textContent = formatter.format(item.price * item.qty);
-    row.append(label, cost);
-    list.appendChild(row);
-  }
+    for (const item of order.items) {
+      const row = document.createElement("li");
+      const thumb = productArt(item.title, "thumb order-thumb");
+      const label = document.createElement("span");
+      label.className = "order-label";
+      label.textContent = `${item.qty} × ${item.title}`;
+      const cost = document.createElement("span");
+      cost.className = "order-line-cost";
+      cost.textContent = formatter.format(item.price * item.qty);
+      row.append(thumb, label, cost);
+      list.appendChild(row);
+    }
 
   const lines = [];
   if (order.discount > 0) {
