@@ -1,0 +1,40 @@
+{
+  "shopName": "Hearth & Wick",
+  "products": [
+    {
+      "title": "Amber Candle",
+      "description": "Hand-poured soy candle with notes of honey, cedar and a hint of smoke. Burns for about 40 hours.",
+      "price": 18
+    },
+    {
+      "title": "Lavender Candle",
+      "description": "A calm evening in a jar. Lavender fields at dusk, with a soft vanilla base.",
+      "price": 16
+    },
+    {
+      "title": "Morning Blend Coffee",
+      "description": "Medium-roast beans from small farms. Bright, nutty and easy to drink before the world wakes up.",
+      "price": 14
+    },
+    {
+      "title": "Evening Espresso",
+      "description": "Dark roast with a chocolatey finish. For slow mornings and long thoughts.",
+      "price": 15
+    },
+    {
+      "title": "Letterpress Note Cards",
+      "description": "A set of six cards on thick cotton paper, printed one letter at a time. Comes with envelopes.",
+      "price": 22
+    },
+    {
+      "title": "Wax Seal Kit",
+      "description": "Brass stamp, wax beads and a spoon for sealing letters the old-fashioned way.",
+      "price": 34
+    },
+    {
+      "title": "Linen Journal",
+      "description": "Dot-grid pages in a soft linen cover. Just enough paper to fill slowly.",
+      "price": 28
+    }
+  ]
+}
