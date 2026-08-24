@@ -75,6 +75,115 @@ main {
   font-size: 1.15rem;
 }
 
+.add-button {
+  margin-top: auto;
+  align-self: flex-start;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  background: #a84a16;
+}
+
+.cart {
+  margin-top: 3rem;
+  background: var(--card);
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(46, 42, 38, 0.08);
+}
+
+.cart h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.cart-empty {
+  color: var(--muted);
+  font-style: italic;
+  margin: 0;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--accent-soft);
+  flex-wrap: wrap;
+}
+
+.cart-name {
+  flex-grow: 1;
+  min-width: 120px;
+}
+
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty-controls button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qty-controls button:hover {
+  background: #eccdb4;
+}
+
+.qty-value {
+  min-width: 1.5ch;
+  text-align: center;
+  font-weight: bold;
+}
+
+.cart-line-cost {
+  color: var(--accent);
+  font-weight: bold;
+  min-width: 6ch;
+  text-align: right;
+}
+
+.remove-button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  text-decoration: underline;
+}
+
+.remove-button:hover {
+  color: var(--accent);
+}
+
+.cart-total {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 2px solid var(--accent-soft);
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: right;
+}
+
 .site-footer {
   text-align: center;
   padding: 2rem 1rem 3rem;

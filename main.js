@@ -3,6 +3,11 @@ const formatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
+const CART_KEY = "hearthwick.cart";
+
+let store = null;
+let cart = {};
+
 async function loadStore() {
   const response = await fetch("/store.json");
   if (!response.ok) {
@@ -11,7 +16,49 @@ async function loadStore() {
   return response.json();
 }
 
-function renderShop(store) {
+function productByTitle(title) {
+  return store.products.find((product) => product.title === title);
+}
+
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(CART_KEY);
+    if (!raw) return {};
+    const saved = JSON.parse(raw);
+    const valid = {};
+    for (const product of store.products) {
+      const qty = Number(saved[product.title]);
+      if (Number.isInteger(qty) && qty > 0) {
+        valid[product.title] = qty;
+      }
+    }
+    return valid;
+  } catch {
+    return {};
+  }
+}
+
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function cartTotal() {
+  return Object.entries(cart).reduce((sum, [title, qty]) => {
+    const product = productByTitle(title);
+    return product ? sum + product.price * qty : sum;
+  }, 0);
+}
+
+function makeButton(label, ariaLabel, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  if (ariaLabel) button.setAttribute("aria-label", ariaLabel);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderShop() {
   document.title = store.shopName;
   document.getElementById("shop-name").textContent = store.shopName;
 
@@ -31,13 +78,104 @@ function renderShop(store) {
     price.className = "price";
     price.textContent = formatter.format(product.price);
 
-    card.append(title, description, price);
+    const addButton = makeButton(
+      "Add to cart",
+      `Add ${product.title} to cart`,
+      () => addToCart(product.title)
+    );
+    addButton.className = "add-button";
+
+    card.append(title, description, price, addButton);
     grid.appendChild(card);
   }
 }
 
+function renderCart() {
+  const body = document.getElementById("cart-body");
+  body.innerHTML = "";
+
+  const entries = Object.entries(cart).filter(([title]) => productByTitle(title));
+  if (entries.length === 0) {
+    const note = document.createElement("p");
+    note.className = "cart-empty";
+    note.textContent = "Your basket is empty — add something you like from above.";
+    body.appendChild(note);
+    return;
+  }
+
+  for (const [title, qty] of entries) {
+    const product = productByTitle(title);
+    const row = document.createElement("div");
+    row.className = "cart-row";
+
+    const name = document.createElement("span");
+    name.className = "cart-name";
+    name.textContent = title;
+
+    const controls = document.createElement("div");
+    controls.className = "qty-controls";
+    const minus = makeButton("-", `Decrease quantity of ${title}`, () =>
+      changeQuantity(title, -1)
+    );
+    const qtyLabel = document.createElement("span");
+    qtyLabel.className = "qty-value";
+    qtyLabel.textContent = String(qty);
+    const plus = makeButton("+", `Increase quantity of ${title}`, () =>
+      changeQuantity(title, 1)
+    );
+    controls.append(minus, qtyLabel, plus);
+
+    const lineCost = document.createElement("span");
+    lineCost.className = "cart-line-cost";
+    lineCost.textContent = formatter.format(product.price * qty);
+
+    const removeButton = makeButton(
+      "Remove",
+      `Remove ${title} from basket`,
+      () => removeFromCart(title)
+    );
+    removeButton.className = "remove-button";
+
+    row.append(name, controls, lineCost, removeButton);
+    body.appendChild(row);
+  }
+
+  const total = document.createElement("p");
+  total.className = "cart-total";
+  total.textContent = `Total: ${formatter.format(cartTotal())}`;
+  body.appendChild(total);
+}
+
+function addToCart(title) {
+  cart[title] = (cart[title] || 0) + 1;
+  saveCart();
+  renderCart();
+}
+
+function changeQuantity(title, delta) {
+  const qty = (cart[title] || 0) + delta;
+  if (qty <= 0) {
+    delete cart[title];
+  } else {
+    cart[title] = qty;
+  }
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(title) {
+  delete cart[title];
+  saveCart();
+  renderCart();
+}
+
 loadStore()
-  .then(renderShop)
+  .then((loaded) => {
+    store = loaded;
+    cart = loadCart();
+    renderShop();
+    renderCart();
+  })
   .catch((error) => {
     const grid = document.getElementById("products");
     grid.innerHTML = "";
