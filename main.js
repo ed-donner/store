@@ -4,9 +4,14 @@ const formatter = new Intl.NumberFormat("en-US", {
 });
 
 const CART_KEY = "hearthwick.cart";
+const DISCOUNT_KEY = "hearthwick.discount";
+const FREE_SHIPPING_AT = 50;
+const DISCOUNTS = { WELCOME10: 0.1 };
 
 let store = null;
 let cart = {};
+let discountCode = null;
+let discountNote = null;
 let lastOrder = null;
 
 async function loadStore() {
@@ -43,11 +48,37 @@ function saveCart() {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
-function cartTotal() {
+function loadDiscount() {
+  try {
+    const saved = localStorage.getItem(DISCOUNT_KEY);
+    return DISCOUNTS[saved] !== undefined ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDiscount(code) {
+  if (code) {
+    localStorage.setItem(DISCOUNT_KEY, code);
+  } else {
+    localStorage.removeItem(DISCOUNT_KEY);
+  }
+}
+
+function subtotal() {
   return Object.entries(cart).reduce((sum, [title, qty]) => {
     const product = productByTitle(title);
     return product ? sum + product.price * qty : sum;
   }, 0);
+}
+
+function discountAmount() {
+  const rate = DISCOUNTS[discountCode];
+  return rate ? subtotal() * rate : 0;
+}
+
+function finalTotal() {
+  return subtotal() - discountAmount();
 }
 
 function makeButton(label, ariaLabel, onClick) {
@@ -145,16 +176,91 @@ function renderCart() {
     body.appendChild(row);
   }
 
-  const total = document.createElement("p");
-  total.className = "cart-total";
-  total.textContent = `Total: ${formatter.format(cartTotal())}`;
+  renderShippingNote(body);
+  renderDiscountForm(body);
+  renderTotals(body);
 
   const checkoutButton = makeButton("Checkout", "Place your order", () =>
     checkout()
   );
   checkoutButton.className = "checkout-button";
+  body.appendChild(checkoutButton);
+}
 
-  body.append(total, checkoutButton);
+function renderShippingNote(body) {
+  const note = document.createElement("p");
+  note.className = "shipping-note";
+  const remaining = FREE_SHIPPING_AT - finalTotal();
+  if (remaining > 0) {
+    note.textContent = `You're ${formatter.format(remaining)} away from free shipping.`;
+  } else {
+    note.textContent = "Congratulations — your order ships free!";
+  }
+  body.appendChild(note);
+}
+
+function renderDiscountForm(body) {
+  const form = document.createElement("form");
+  form.className = "discount-form";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Discount code";
+  input.setAttribute("aria-label", "Discount code");
+  input.autocomplete = "off";
+  input.value = discountCode || "";
+
+  const applyButton = document.createElement("button");
+  applyButton.type = "submit";
+  applyButton.className = "discount-apply";
+  applyButton.textContent = "Apply";
+
+  form.append(input, applyButton);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyDiscount(input.value);
+  });
+  body.appendChild(form);
+
+  if (discountNote) {
+    const note = document.createElement("p");
+    note.className = discountCode ? "discount-note good" : "discount-note";
+    note.textContent = discountNote;
+    body.appendChild(note);
+  }
+}
+
+function renderTotals(body) {
+  if (discountAmount() > 0) {
+    const subLine = document.createElement("p");
+    subLine.className = "totals-line";
+    subLine.textContent = `Subtotal: ${formatter.format(subtotal())}`;
+    body.appendChild(subLine);
+
+    const discountLine = document.createElement("p");
+    discountLine.className = "totals-line";
+    discountLine.textContent = `${discountCode} (10% off): -${formatter.format(discountAmount())}`;
+    body.appendChild(discountLine);
+  }
+
+  const total = document.createElement("p");
+  total.className = "cart-total";
+  total.textContent = `Total: ${formatter.format(finalTotal())}`;
+  body.appendChild(total);
+}
+
+function applyDiscount(raw) {
+  const code = raw.trim().toUpperCase();
+  if (DISCOUNTS[code] !== undefined) {
+    discountCode = code;
+    saveDiscount(code);
+    discountNote = `Nice — ${code} takes 10% off your order.`;
+  } else {
+    discountCode = null;
+    saveDiscount(null);
+    discountNote = "Hmm, we don't recognize that code. No worries at all.";
+  }
+  renderCart();
 }
 
 function renderConfirmation(body, order) {
@@ -181,6 +287,19 @@ function renderConfirmation(body, order) {
     list.appendChild(row);
   }
 
+  const lines = [];
+  if (order.discount > 0) {
+    const subLine = document.createElement("p");
+    subLine.className = "totals-line";
+    subLine.textContent = `Subtotal: ${formatter.format(order.subtotal)}`;
+    lines.push(subLine);
+
+    const discountLine = document.createElement("p");
+    discountLine.className = "totals-line";
+    discountLine.textContent = `${order.code} (10% off): -${formatter.format(order.discount)}`;
+    lines.push(discountLine);
+  }
+
   const total = document.createElement("p");
   total.className = "cart-total";
   total.textContent = `Total: ${formatter.format(order.total)}`;
@@ -190,7 +309,7 @@ function renderConfirmation(body, order) {
   thanks.textContent =
     "No payment needed — this is just a friendly shop window. Come back any time.";
 
-  confirmation.append(heading, number, list, total, thanks);
+  confirmation.append(heading, number, list, ...lines, total, thanks);
   body.appendChild(confirmation);
 }
 
@@ -213,13 +332,21 @@ function checkout() {
     }));
   if (items.length === 0) return;
 
+  const sub = subtotal();
+  const discount = discountAmount();
   lastOrder = {
     number: makeOrderNumber(),
     items,
-    total: cartTotal(),
+    subtotal: sub,
+    code: discountCode,
+    discount,
+    total: sub - discount,
   };
   cart = {};
   saveCart();
+  discountCode = null;
+  saveDiscount(null);
+  discountNote = null;
   renderCart();
 }
 
@@ -251,6 +378,7 @@ loadStore()
   .then((loaded) => {
     store = loaded;
     cart = loadCart();
+    discountCode = loadDiscount();
     renderShop();
     renderCart();
   })

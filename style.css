@@ -184,6 +184,70 @@ main {
   text-align: right;
 }
 
+.shipping-note {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--accent-soft);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.discount-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.discount-form input {
+  flex-grow: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent-soft);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.discount-form input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.discount-apply {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.discount-apply:hover {
+  background: #eccdb4;
+}
+
+.discount-note {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.discount-note.good {
+  color: var(--accent);
+}
+
+.totals-line {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--accent-soft);
+  text-align: right;
+  color: var(--muted);
+}
+
 .checkout-button {
   display: block;
   margin: 1rem auto 0;
