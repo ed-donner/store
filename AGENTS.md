@@ -78,3 +78,16 @@ Done when:
   polite note, not an error.
 - The free-shipping note counts down as items are added, and flips to a
   congratulations once the total passes $50.
+
+## Phase 5 - add SVGs
+
+- Create SVG images for each of the items in store.json to illustrate what the item is
+- The idea is to be a vector illustration of what the item is, not an actual picture of it
+- Show these SVGs in the storefront with each item
+- Show a miniture SVG in the basket
+
+Done when:
+
+- Illustrative SVGs have been created for each of the items in store.json
+- The SVGs appear in the store
+- The SVGs appear in the basket, before and after checkout
