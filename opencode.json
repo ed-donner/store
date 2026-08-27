@@ -12,11 +12,23 @@
       "models": {
         "qwen3.8-27b": {
           "name": "Qwen3.8 27B (Q4_K_M)",
+          "options": {
+            "reasoningEffort": "low"
+          },
           "limit": {
-            "context": 32768,
-            "output": 8192
+            "context": 16384,
+            "output": 4096
           }
         }
+      }
+    }
+  },
+  "agent": {
+    "build": {
+      "tools": {
+        "task": false,
+        "webfetch": false,
+        "patch": false
       }
     }
   },
@@ -24,6 +36,7 @@
     "edit": { "*": "allow" },
     "webfetch": "deny",
     "external_directory": "deny",
+    "skill": { "*": "deny" },
     "bash": {
       "*": "ask",
       "ls": "allow",
